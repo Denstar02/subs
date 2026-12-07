@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f5f2">
+<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#131312">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Подписки">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231c1c1a'/%3E%3Cpath d='M14 17h32.5a3.5 3.5 0 0 1 0 7H14z' fill='%23338ced'/%3E%3Cpath d='M14 29h22.5a3.5 3.5 0 0 1 0 7H14z' fill='%23ecebe6'/%3E%3Cpath d='M14 41h12.5a3.5 3.5 0 0 1 0 7H14z' fill='%23ecebe6'/%3E%3C/svg%3E">
+<title>Подписки</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f2;
+    --surface: #ffffff;
+    --raised: #ffffff;
+    --field: #f6f5f2;
+    --text: #1c1c1a;
+    --muted: #686761;
+    --line: #e7e5e0;
+    --line-strong: #d3d1ca;
+    --ink: #1c1c1a;
+    --on-ink: #ffffff;
+    --good: #2a6a50;
+    --good-soft: #e1eee7;
+    --soon: #874d00;
+    --soon-soft: #f8e9d2;
+    --danger: #b3261e;
+    --bar: #257de0;
+    --bar-track: #e4edf9;
+    --focus: #257de0;
+    --backdrop: rgba(28, 28, 26, .36);
+    --shadow: 0 18px 50px rgba(28, 28, 26, .16);
+    --radius: 20px;
+    --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #131312;
+      --surface: #1c1c1b;
+      --raised: #2d2d2b;
+      --field: #151514;
+      --text: #ecebe6;
+      --muted: #a3a29a;
+      --line: #2d2d2b;
+      --line-strong: #41413e;
+      --ink: #ecebe6;
+      --on-ink: #151514;
+      --good: #84c8a9;
+      --good-soft: #1b3228;
+      --soon: #f1be73;
+      --soon-soft: #3a2c16;
+      --danger: #ff8f80;
+      --bar: #338ced;
+      --bar-track: #1f2e40;
+      --focus: #5aa2f0;
+      --backdrop: rgba(0, 0, 0, .58);
+      --shadow: 0 18px 50px rgba(0, 0, 0, .5);
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    font-size: 16px;
+    line-height: 1.45;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  [tabindex="-1"]:focus { outline: none; }
+
+  .visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    margin: -1px; padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  /* ---------- Page ---------- */
+
+  .page {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding:
+      calc(28px + env(safe-area-inset-top))
+      max(16px, env(safe-area-inset-right))
+      calc(40px + env(safe-area-inset-bottom))
+      max(16px, env(safe-area-inset-left));
+  }
+
+  @media (min-width: 600px) {
+    .page { padding-top: 48px; padding-left: max(32px, env(safe-area-inset-left)); padding-right: max(32px, env(safe-area-inset-right)); }
+  }
+
+  @media (min-width: 1000px) {
+    .page { padding-top: 64px; padding-left: 40px; padding-right: 40px; }
+  }
+
+  .notice {
+    margin: 0 0 24px;
+    padding: 14px 18px;
+    border-radius: 14px;
+    background: var(--soon-soft);
+    font-size: 14.5px;
+  }
+
+  .top { margin-bottom: 30px; }
+
+  h1 {
+    margin: 0;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .today { margin: 6px 0 0; font-size: 15px; color: var(--muted); }
+
+  @media (min-width: 600px) {
+    .top { margin-bottom: 44px; }
+    h1 { font-size: 32px; }
+  }
+
+  /* ---------- Totals ---------- */
+
+  .kpis {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .kpi { min-width: 0; }
+
+  .kpi-label { font-size: 15px; color: var(--muted); }
+
+  .kpi-value {
+    margin-top: 6px;
+    font-size: clamp(30px, 8.6vw, 40px);
+    font-weight: 600;
+    line-height: 1.04;
+    letter-spacing: -0.03em;
+    white-space: nowrap;
+  }
+
+  .kpi-value .cur {
+    margin-left: .14em;
+    font-size: .58em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  .kpi-value.is-long { font-size: clamp(24px, 6.6vw, 32px); }
+
+  .kpi-note {
+    margin-top: 8px;
+    font-size: 14px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+
+  .kpi--hero {
+    grid-column: 1 / -1;
+    padding-bottom: 24px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .kpi--hero .kpi-value { font-size: clamp(48px, 14.5vw, 64px); }
+  .kpi--hero .kpi-value.is-long { font-size: clamp(38px, 11vw, 52px); }
+
+  .kpi--year { padding-right: 16px; }
+  .kpi--save { padding-left: 16px; border-left: 1px solid var(--line); }
+
+  .kpi--save.has-value .kpi-value,
+  .kpi--save.has-value .kpi-value .cur { color: var(--good); }
+
+  @media (min-width: 720px) {
+    .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .kpi, .kpi--hero, .kpi--year, .kpi--save {
+      grid-column: auto;
+      margin: 0;
+      padding: 0 28px;
+      border: 0;
+      border-left: 1px solid var(--line);
+    }
+    .kpi--hero { padding-left: 0; border-left: 0; }
+    .kpi-value, .kpi--hero .kpi-value { font-size: clamp(40px, 5.4vw, 60px); }
+    .kpi-value.is-long, .kpi--hero .kpi-value.is-long { font-size: clamp(32px, 4.2vw, 46px); }
+  }
+
+  .rate {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    margin: 28px 0 0;
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .rate[hidden] { display: none; }
+
+  .rate-field { display: inline-flex; align-items: center; gap: 8px; }
+
+  /* ---------- Layout & cards ---------- */
+
+  .layout { display: grid; gap: 16px; margin-top: 32px; }
+  .side { display: grid; gap: 16px; align-content: start; }
+
+  @media (min-width: 600px) {
+    .layout { gap: 20px; margin-top: 44px; }
+    .side { gap: 20px; }
+  }
+
+  @media (min-width: 920px) {
+    .layout { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); align-items: start; gap: 24px; }
+    .side { gap: 24px; }
+  }
+
+  .card {
+    min-width: 0;
+    padding: 20px 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  @media (min-width: 600px) {
+    .card { padding: 26px 28px; }
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 42px;
+  }
+
+  .card h2 {
+    margin: 0;
+    font-size: 19px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+  }
+
+  .card-sub { margin: 3px 0 0; font-size: 14px; color: var(--muted); }
+  .card-sub:empty { display: none; }
+
+  .empty { padding: 18px 0 6px; color: var(--muted); }
+
+  /* ---------- Buttons ---------- */
+
+  .btn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 42px;
+    padding: 0 18px;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    transition: opacity .15s, background-color .15s;
+  }
+
+  .btn svg { width: 16px; height: 16px; margin-left: -2px; }
+
+  .btn-primary { background: var(--ink); color: var(--on-ink); }
+  .btn-primary:hover { opacity: .86; }
+
+  .btn-quiet { background: transparent; border-color: var(--line-strong); }
+  .btn-quiet:hover { background: var(--bg); }
+
+  /* ---------- Subscriptions ---------- */
+
+  .subs { list-style: none; margin: 6px 0 0; padding: 0; }
+
+  .sub {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px 16px;
+    padding: 18px 0 14px;
+    border-top: 1px solid var(--line);
+  }
+
+  .sub:first-child { border-top: 0; padding-top: 12px; }
+
+  .sub-name {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+  }
+
+  .sub-meta { margin-top: 3px; font-size: 14px; color: var(--muted); }
+
+  .sub-price { text-align: right; }
+
+  .sub-amount {
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sub-amount .per { font-size: 14px; font-weight: 400; color: var(--muted); }
+
+  .sub-conv {
+    margin-top: 3px;
+    font-size: 14px;
+    color: var(--muted);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .sub.is-cancel .sub-name,
+  .sub.is-cancel .sub-amount {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .sub-actions {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 2px;
+    margin-top: 10px;
+  }
+
+  .sub-tools { display: flex; margin-left: auto; margin-right: -6px; }
+
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    height: 38px;
+    padding: 0 11px 0 9px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    background: transparent;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color .15s, border-color .15s, color .15s;
+  }
+
+  .toggle:hover { border-color: var(--muted); }
+
+  .toggle .box {
+    position: relative;
+    flex: none;
+    width: 15px;
+    height: 15px;
+    border: 1.5px solid var(--muted);
+    border-radius: 5px;
+  }
+
+  .toggle[aria-pressed="true"] {
+    background: var(--good-soft);
+    border-color: transparent;
+    color: var(--good);
+  }
+
+  .toggle[aria-pressed="true"] .box { background: var(--good); border-color: var(--good); }
+
+  .toggle[aria-pressed="true"] .box::after {
+    content: "";
+    position: absolute;
+    left: 3.5px;
+    top: 0.5px;
+    width: 5px;
+    height: 9px;
+    border: solid var(--surface);
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .link {
+    height: 38px;
+    padding: 0 6px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    white-space: nowrap;
+    transition: color .15s, background-color .15s;
+  }
+
+  .link:hover { color: var(--text); background: var(--bg); }
+  .link--danger:hover { color: var(--danger); }
+
+  /* ---------- Upcoming ---------- */
+
+  .upcoming { list-style: none; margin: 6px 0 0; padding: 0; }
+
+  .up {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 0;
+    border-top: 1px solid var(--line);
+  }
+
+  .up:first-child { border-top: 0; }
+
+  .up-date { text-align: center; line-height: 1.1; }
+
+  .up-day {
+    display: block;
+    font-size: 21px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .up-mon { display: block; margin-top: 2px; font-size: 12.5px; color: var(--muted); }
+
+  .up-name { font-weight: 600; overflow-wrap: anywhere; }
+
+  .up-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    margin-top: 2px;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    height: 22px;
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--soon-soft);
+    color: var(--soon);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+
+  .up-amount {
+    text-align: right;
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .up-orig { display: block; font-size: 13px; font-weight: 400; color: var(--muted); }
+
+  .up.is-cancel .up-name,
+  .up.is-cancel .up-sum {
+    color: var(--muted);
+    text-decoration: line-through;
+    text-decoration-thickness: 1.5px;
+  }
+
+  .card-foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 0;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 14.5px;
+    color: var(--muted);
+  }
+
+  .card-foot[hidden] { display: none; }
+
+  .card-foot strong {
+    color: var(--text);
+    font-weight: 600;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* ---------- Categories ---------- */
+
+  .cats { list-style: none; display: grid; gap: 20px; margin: 16px 0 0; padding: 0; }
+
+  .cat-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+
+  .cat-name { font-weight: 600; }
+
+  .cat-val { font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+  .bar {
+    height: 10px;
+    margin-top: 8px;
+    border-radius: 0 4px 4px 0;
+    background: var(--bar-track);
+  }
+
+  .bar i {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+    background: var(--bar);
+  }
+
+  .cat-subs { margin-top: 7px; font-size: 13.5px; color: var(--muted); overflow-wrap: anywhere; }
+
+  .cat.is-zero .cat-name,
+  .cat.is-zero .cat-val { font-weight: 400; color: var(--muted); }
+
+  .foot { margin: 36px 0 0; font-size: 13.5px; color: var(--muted); text-align: center; }
+
+  /* ---------- Dialog & form ---------- */
+
+  dialog {
+    width: min(460px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100% - 32px);
+    max-height: calc(100dvh - 32px);
+    padding: 0;
+    border: 0;
+    border-radius: 24px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+
+  dialog::backdrop { background: var(--backdrop); }
+
+  @media (max-width: 559px) {
+    dialog {
+      width: 100%;
+      max-width: 100%;
+      max-height: 92%;
+      max-height: 92dvh;
+      margin: auto 0 0;
+      border-radius: 24px 24px 0 0;
+    }
+  }
+
+  .form {
+    display: grid;
+    gap: 20px;
+    padding: 24px 20px calc(20px + env(safe-area-inset-bottom));
+  }
+
+  @media (min-width: 560px) {
+    .form { padding: 28px; }
+  }
+
+  .form h2 { margin: 0; font-size: 21px; font-weight: 600; letter-spacing: -0.01em; }
+
+  .field { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
+  fieldset.field { display: block; }
+  fieldset.field legend { margin-bottom: 8px; }
+
+  .field-label { padding: 0; font-size: 14px; color: var(--muted); }
+
+  .input {
+    width: 100%;
+    height: 48px;
+    padding: 0 14px;
+    border: 1px solid var(--line-strong);
+    border-radius: 12px;
+    background: var(--field);
+    color: var(--text);
+    font-size: 17px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .input::placeholder { color: var(--muted); opacity: .7; }
+  .input:focus { outline: 2px solid var(--focus); outline-offset: -1px; }
+  .input[aria-invalid="true"] { border-color: var(--danger); }
+
+  input[type="date"].input { display: flex; align-items: center; min-width: 0; }
+  input[type="date"]::-webkit-date-and-time-value { text-align: left; }
+
+  .input--rate {
+    width: 96px;
+    height: 40px;
+    padding: 0 12px;
+    background: var(--surface);
+    font-size: 16px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .form-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 12px; }
+
+  .seg {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    gap: 2px;
+    padding: 3px;
+    border: 1px solid var(--line-strong);
+    border-radius: 13px;
+    background: var(--field);
+  }
+
+  .seg label, .chips label { position: relative; display: block; }
+
+  .seg input, .chips input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .seg span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 16px;
+    border-radius: 10px;
+    font-size: 15.5px;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: background-color .15s, color .15s;
+  }
+
+  .seg input:checked + span {
+    background: var(--raised);
+    color: var(--text);
+    font-weight: 600;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 1px var(--line);
+  }
+
+  .chips { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+
+  .chips span {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 42px;
+    padding: 0 16px;
+    border: 1px solid var(--line-strong);
+    border-radius: 999px;
+    font-size: 15.5px;
+    transition: background-color .15s, color .15s, border-color .15s;
+  }
+
+  .chips input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+
+  .seg input:focus-visible + span,
+  .chips input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+  .hint { margin: 0; font-size: 13.5px; color: var(--muted); }
+
+  .form-error { margin: -6px 0 0; font-size: 14.5px; color: var(--danger); }
+  .form-error:empty { display: none; }
+
+  .form-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 4px; }
+
+  @media (max-width: 559px) {
+    .form-actions .btn { flex: 1; height: 48px; }
+  }
+
+  /* ---------- Toast ---------- */
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    max-width: calc(100% - 32px);
+    padding: 6px 6px 6px 18px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--on-ink);
+    box-shadow: var(--shadow);
+    font-size: 15px;
+    transform: translateX(-50%);
+  }
+
+  .toast[hidden] { display: none; }
+
+  .toast-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .toast button {
+    flex: none;
+    height: 38px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: inherit;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  @media (forced-colors: active) {
+    .bar { outline: 1px solid CanvasText; }
+    .bar i { background: CanvasText; }
+    .toggle[aria-pressed="true"] .box { background: CanvasText; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+  <noscript><p class="notice">Для работы трекера нужен JavaScript.</p></noscript>
+  <p class="notice" id="storage-note" hidden>Браузер не даёт этой странице сохранять данные, поэтому после закрытия вкладки изменения пропадут. Откройте файл в обычном браузере: Chrome, Safari, Firefox или Яндекс Браузере.</p>
+
+  <header class="top">
+    <h1>Подписки</h1>
+    <p class="today" id="today"></p>
+  </header>
+
+  <section class="kpis" aria-label="Итоги">
+    <div class="kpi kpi--hero">
+      <div class="kpi-label">В месяц</div>
+      <div class="kpi-value" id="sum-month"></div>
+      <div class="kpi-note" id="sum-month-note"></div>
+    </div>
+    <div class="kpi kpi--year">
+      <div class="kpi-label">В год</div>
+      <div class="kpi-value" id="sum-year"></div>
+      <div class="kpi-note" id="sum-year-note"></div>
+    </div>
+    <div class="kpi kpi--save" id="save-tile">
+      <div class="kpi-label">Сэкономлю за год</div>
+      <div class="kpi-value" id="sum-save"></div>
+      <div class="kpi-note" id="sum-save-note"></div>
+    </div>
+  </section>
+
+  <p class="rate" id="rate-row" hidden>
+    <label for="rate">Курс доллара</label>
+    <span class="rate-field">
+      <input class="input input--rate" id="rate" inputmode="decimal" autocomplete="off" spellcheck="false">
+      <span>₽</span>
+    </span>
+  </p>
+
+  <div class="layout">
+    <section class="card" aria-labelledby="subs-title">
+      <div class="card-head">
+        <div>
+          <h2 id="subs-title" tabindex="-1">Мои подписки</h2>
+          <p class="card-sub" id="subs-sub"></p>
+        </div>
+        <button class="btn btn-primary" type="button" id="add-btn">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+          Добавить
+        </button>
+      </div>
+      <ul class="subs" id="subs"></ul>
+    </section>
+
+    <div class="side">
+      <section class="card" aria-labelledby="up-title">
+        <div class="card-head">
+          <div>
+            <h2 id="up-title">Ближайшие списания</h2>
+            <p class="card-sub">30 дней вперёд · «скоро» — до 3 дней</p>
+          </div>
+        </div>
+        <ul class="upcoming" id="upcoming"></ul>
+        <p class="card-foot" id="up-total" hidden></p>
+      </section>
+
+      <section class="card" aria-labelledby="cat-title">
+        <div class="card-head">
+          <div>
+            <h2 id="cat-title">По категориям</h2>
+            <p class="card-sub">в месяц, без отмеченных</p>
+          </div>
+        </div>
+        <ul class="cats" id="cats"></ul>
+      </section>
+    </div>
+  </div>
+
+  <p class="foot">Данные хранятся только в этом браузере на этом устройстве.</p>
+</div>
+
+<dialog id="dialog" aria-labelledby="form-title">
+  <form class="form" id="form" novalidate>
+    <h2 id="form-title" tabindex="-1">Новая подписка</h2>
+
+    <div class="field">
+      <label class="field-label" for="f-name">Название</label>
+      <input class="input" id="f-name" maxlength="40" autocomplete="off" placeholder="Например, Яндекс Плюс" required>
+    </div>
+
+    <div class="form-row">
+      <div class="field">
+        <label class="field-label" for="f-price">Цена</label>
+        <input class="input" id="f-price" inputmode="decimal" autocomplete="off" placeholder="299" required>
+      </div>
+      <fieldset class="field">
+        <legend class="field-label">Валюта</legend>
+        <div class="seg">
+          <label><input type="radio" name="currency" value="RUB" checked><span>₽</span></label>
+          <label><input type="radio" name="currency" value="USD"><span>$</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset class="field">
+      <legend class="field-label">Как часто</legend>
+      <div class="seg">
+        <label><input type="radio" name="period" value="month" checked><span>Раз в месяц</span></label>
+        <label><input type="radio" name="period" value="year"><span>Раз в год</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field">
+      <legend class="field-label">Категория</legend>
+      <div class="chips">
+        <label><input type="radio" name="category" value="work" checked><span>Работа</span></label>
+        <label><input type="radio" name="category" value="fun"><span>Развлечения</span></label>
+        <label><input type="radio" name="category" value="cloud"><span>Облако</span></label>
+        <label><input type="radio" name="category" value="study"><span>Учёба</span></label>
+      </div>
+    </fieldset>
+
+    <div class="field">
+      <label class="field-label" for="f-date">Следующее списание</label>
+      <input class="input" id="f-date" type="date" min="2000-01-01" max="2099-12-31" required>
+      <p class="hint">Можно указать и прошедшую дату — следующая посчитается сама.</p>
+    </div>
+
+    <p class="form-error" id="form-error" role="alert"></p>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-quiet" id="form-cancel">Отмена</button>
+      <button type="submit" class="btn btn-primary" id="form-submit">Добавить</button>
+    </div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" hidden>
+  <span class="toast-text" id="toast-text"></span>
+  <button type="button" id="toast-undo">Вернуть</button>
+</div>
+<div class="visually-hidden" id="live" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ---------- Settings ---------- */
+
+  var KEY = 'subscriptions-tracker-v1';
+  var DEFAULT_RATE = 83;     // ₽ за 1 $, курс ЦБ на начало декабря 2026
+  var SOON_DAYS = 3;         // «скоро» — списание в ближайшие 3 дня
+  var WINDOW_DAYS = 30;      // горизонт блока «Ближайшие списания»
+
+  var CATS = [
+    { id: 'work', label: 'Работа' },
+    { id: 'fun', label: 'Развлечения' },
+    { id: 'cloud', label: 'Облако' },
+    { id: 'study', label: 'Учёба' }
+  ];
+  var CAT_LABEL = {};
+  CATS.forEach(function (c) { CAT_LABEL[c.id] = c.label; });
+
+  var MONTHS_GEN = ['января', 'февраля', 'марта', 'апреля', 'мая', 'июня', 'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря'];
+  var MONTHS_SHORT = ['янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
+  var WEEKDAYS = ['воскресенье', 'понедельник', 'вторник', 'среда', 'четверг', 'пятница', 'суббота'];
+  var NBSP = ' ';
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var nf0 = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 });
+  var nf2 = new Intl.NumberFormat('ru-RU', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var nfRate = new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 4, useGrouping: false });
+
+  /* ---------- Dates (local, without time) ---------- */
+
+  function startOfToday() {
+    var n = new Date();
+    return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  }
+
+  function parseDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || ''));
+    if (!m) return null;
+    var y = +m[1], mo = +m[2] - 1, d = +m[3];
+    if (y < 2000 || y > 2099) return null;
+    var date = new Date(y, mo, d);
+    return date.getFullYear() === y && date.getMonth() === mo && date.getDate() === d ? date : null;
+  }
+
+  function isoDate(d) {
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+
+  // Прибавляет месяцы, не перескакивая через конец месяца: 31 января → 28 (29) февраля → 31 марта.
+  function addMonths(d, n) {
+    var target = new Date(d.getFullYear(), d.getMonth() + n, 1);
+    var lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
+    target.setDate(Math.min(d.getDate(), lastDay));
+    return target;
+  }
+
+  function daysBetween(a, b) { return Math.round((b - a) / 86400000); }
+
+  function monthsBetween(a, b) { return (b.getFullYear() - a.getFullYear()) * 12 + b.getMonth() - a.getMonth(); }
+
+  function stepOf(sub) { return sub.period === 'year' ? 12 : 1; }
+
+  // Ближайшее списание не раньше `from`. Сохранённая дата — якорь, от неё отсчитываются периоды.
+  function nextCharge(sub, from) {
+    var anchor = parseDate(sub.next);
+    if (!anchor) return null;
+    if (anchor >= from) return anchor;
+    var step = stepOf(sub);
+    var k = Math.max(0, Math.floor(monthsBetween(anchor, from) / step) - 1);
+    var d = addMonths(anchor, k * step);
+    while (d < from) { k += 1; d = addMonths(anchor, k * step); }
+    return d;
+  }
+
+  // Все списания в промежутке [from, to] — у месячной подписки в феврале их бывает два.
+  function chargesBetween(sub, from, to) {
+    var anchor = parseDate(sub.next);
+    if (!anchor) return [];
+    var step = stepOf(sub);
+    var d = nextCharge(sub, from);
+    var k = monthsBetween(anchor, d) / step;
+    var out = [];
+    while (d <= to) {
+      out.push(d);
+      k += 1;
+      d = addMonths(anchor, k * step);
+    }
+    return out;
+  }
+
+  function fmtDate(d, today) {
+    var s = d.getDate() + NBSP + MONTHS_GEN[d.getMonth()];
+    return daysBetween(today, d) > 300 ? s + ' ' + d.getFullYear() : s;
+  }
+
+  function plural(n, one, few, many) {
+    var a = Math.abs(n) % 100, b = a % 10;
+    if (a > 10 && a < 20) return many;
+    if (b > 1 && b < 5) return few;
+    if (b === 1) return one;
+    return many;
+  }
+
+  function relDay(n) {
+    if (n === 0) return 'сегодня';
+    if (n === 1) return 'завтра';
+    if (n === 2) return 'послезавтра';
+    return 'через ' + n + NBSP + plural(n, 'день', 'дня', 'дней');
+  }
+
+  /* ---------- Money ---------- */
+
+  function fmtNumber(v) {
+    var r = Math.round(v * 100) / 100;
+    return Number.isInteger(r) ? nf0.format(r) : nf2.format(r);
+  }
+
+  function fmtOriginal(sub) { return fmtNumber(sub.price) + NBSP + (sub.currency === 'USD' ? '$' : '₽'); }
+
+  function fmtRub(v) { return nf0.format(Math.round(v)) + NBSP + '₽'; }
+
+  function parseAmount(str, decimals) {
+    var s = String(str).replace(/[\s  ]/g, '').replace(',', '.');
+    if (!/^\d+(\.\d+)?$/.test(s)) return NaN;
+    var f = Math.pow(10, decimals);
+    return Math.round(parseFloat(s) * f) / f;
+  }
+
+  function countSubs(n) { return n + NBSP + plural(n, 'подписка', 'подписки', 'подписок'); }
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  /* ---------- State & storage ---------- */
+
+  var storageOk = true;
+
+  function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+  function seedState() {
+    var t = startOfToday();
+    return {
+      rate: DEFAULT_RATE,
+      subs: [
+        { id: uid(), name: 'Claude', price: 20, currency: 'USD', period: 'month', category: 'work', next: isoDate(addDays(t, 2)), cancel: false },
+        { id: uid(), name: 'Figma', price: 16, currency: 'USD', period: 'month', category: 'work', next: isoDate(addDays(t, 11)), cancel: false },
+        { id: uid(), name: 'Spotify', price: 6, currency: 'USD', period: 'month', category: 'fun', next: isoDate(addDays(t, 19)), cancel: false }
+      ]
+    };
+  }
+
+  function clean(data) {
+    if (!data || typeof data !== 'object' || !Array.isArray(data.subs)) return null;
+    var rate = Number(data.rate);
+    var seen = {};
+    var subs = [];
+    data.subs.forEach(function (s) {
+      if (!s || typeof s.name !== 'string' || !s.name.trim()) return;
+      if (!(Number(s.price) > 0) || !parseDate(s.next)) return;
+      var id = /^[\w-]{1,40}$/.test(String(s.id)) && !seen[s.id] ? String(s.id) : uid();
+      seen[id] = true;
+      subs.push({
+        id: id,
+        name: s.name.trim().slice(0, 60),
+        price: Math.round(Number(s.price) * 100) / 100,
+        currency: s.currency === 'USD' ? 'USD' : 'RUB',
+        period: s.period === 'year' ? 'year' : 'month',
+        category: CAT_LABEL[s.category] ? s.category : 'work',
+        next: s.next,
+        cancel: !!s.cancel
+      });
+    });
+    return { rate: rate > 0 && rate < 100000 ? rate : DEFAULT_RATE, subs: subs };
+  }
+
+  function load() {
+    var raw = null;
+    try {
+      raw = localStorage.getItem(KEY);
+      localStorage.setItem(KEY + ':probe', '1');
+      localStorage.removeItem(KEY + ':probe');
+    } catch (e) {
+      storageOk = false;
+    }
+    if (raw) {
+      try {
+        var data = clean(JSON.parse(raw));
+        if (data) return { data: data, fresh: false };
+      } catch (e) { /* испорченные данные — отложим копию ниже */ }
+      try { localStorage.setItem(KEY + ':broken', raw); } catch (e) {}
+    }
+    return { data: seedState(), fresh: true };
+  }
+
+  function save() {
+    if (!storageOk) return;
+    try {
+      localStorage.setItem(KEY, JSON.stringify({ v: 1, rate: state.rate, subs: state.subs }));
+    } catch (e) {
+      storageOk = false;
+      $('#storage-note').hidden = false;
+    }
+  }
+
+  var loaded = load();
+  var state = loaded.data;
+  if (loaded.fresh) save();
+  if (!storageOk) $('#storage-note').hidden = false;
+
+  /* ---------- Calculations ---------- */
+
+  function inRub(s) { return s.currency === 'USD' ? s.price * state.rate : s.price; }
+  function perMonth(s) { return s.period === 'year' ? inRub(s) / 12 : inRub(s); }
+  function perYear(s) { return s.period === 'year' ? inRub(s) : inRub(s) * 12; }
+  function sum(list, fn) { return list.reduce(function (acc, s) { return acc + fn(s); }, 0); }
+  function activeSubs() { return state.subs.filter(function (s) { return !s.cancel; }); }
+
+  /* ---------- Rendering ---------- */
+
+  function setFigure(el, value) {
+    var text = nf0.format(Math.round(value));
+    el.innerHTML = '<span class="num">' + text + '</span><span class="cur">₽</span>';
+    el.classList.toggle('is-long', text.length > 7);
+  }
+
+  function renderSummary() {
+    var active = activeSubs();
+    var marked = state.subs.filter(function (s) { return s.cancel; });
+    var month = sum(active, perMonth);
+    var year = sum(active, perYear);
+    var saved = sum(marked, perYear);
+
+    setFigure($('#sum-month'), month);
+    setFigure($('#sum-year'), year);
+    setFigure($('#sum-save'), saved);
+
+    $('#sum-month-note').textContent = active.length ? countSubs(active.length) : 'активных подписок нет';
+    $('#sum-year-note').textContent = year > 0 ? '≈ ' + fmtRub(year / 365) + ' в день' : ' ';
+    $('#sum-save-note').textContent = marked.length
+      ? 'если отменить ' + marked.length + NBSP + plural(marked.length, 'подписку', 'подписки', 'подписок')
+      : 'отметьте «Хочу отменить»';
+    $('#save-tile').classList.toggle('has-value', saved > 0);
+  }
+
+  function renderRate() {
+    $('#rate-row').hidden = !state.subs.some(function (s) { return s.currency === 'USD'; });
+    var input = $('#rate');
+    if (document.activeElement !== input) input.value = nfRate.format(state.rate);
+  }
+
+  function renderList(today) {
+    var ul = $('#subs');
+    var n = state.subs.length;
+    $('#subs-sub').textContent = n ? countSubs(n) : '';
+
+    if (!n) {
+      ul.innerHTML = '<li class="empty">Пока пусто. Добавьте подписку — итоги, списания и категории посчитаются сами.</li>';
+      return;
+    }
+
+    var sorted = state.subs.slice().sort(function (a, b) {
+      return perMonth(b) - perMonth(a) || a.name.localeCompare(b.name, 'ru');
+    });
+
+    ul.innerHTML = sorted.map(function (s) {
+      var next = nextCharge(s, today);
+      var name = esc(s.name);
+      var conv = '';
+      if (s.currency === 'USD') conv += '<div class="sub-conv">≈ ' + fmtRub(inRub(s)) + '</div>';
+      if (s.period === 'year') conv += '<div class="sub-conv">' + fmtRub(perMonth(s)) + ' в месяц</div>';
+
+      return '<li class="sub' + (s.cancel ? ' is-cancel' : '') + '">' +
+        '<div class="sub-main">' +
+          '<div class="sub-name">' + name + '</div>' +
+          '<div class="sub-meta">' + CAT_LABEL[s.category] + ' · списание ' + fmtDate(next, today) + '</div>' +
+        '</div>' +
+        '<div class="sub-price">' +
+          '<div class="sub-amount">' + fmtOriginal(s) + '<span class="per"> / ' + (s.period === 'year' ? 'год' : 'мес') + '</span></div>' +
+          conv +
+        '</div>' +
+        '<div class="sub-actions">' +
+          '<button type="button" class="toggle" data-action="cancel" data-id="' + s.id + '" aria-pressed="' + s.cancel + '" aria-label="Хочу отменить ' + name + '">' +
+            '<span class="box" aria-hidden="true"></span>Хочу отменить</button>' +
+          '<div class="sub-tools">' +
+            '<button type="button" class="link" data-action="edit" data-id="' + s.id + '" aria-label="Изменить ' + name + '">Изменить</button>' +
+            '<button type="button" class="link link--danger" data-action="delete" data-id="' + s.id + '" aria-label="Удалить ' + name + '">Удалить</button>' +
+          '</div>' +
+        '</div>' +
+      '</li>';
+    }).join('');
+  }
+
+  function renderUpcoming(today) {
+    var end = addDays(today, WINDOW_DAYS);
+    var items = [];
+    state.subs.forEach(function (s) {
+      chargesBetween(s, today, end).forEach(function (d) {
+        items.push({ s: s, d: d, days: daysBetween(today, d) });
+      });
+    });
+    items.sort(function (a, b) { return a.d - b.d || inRub(b.s) - inRub(a.s); });
+
+    var ul = $('#upcoming');
+    var foot = $('#up-total');
+
+    if (!items.length) {
+      ul.innerHTML = '<li class="empty">' + (state.subs.length ? 'В ближайшие 30 дней списаний нет.' : 'Здесь появятся списания на месяц вперёд.') + '</li>';
+      foot.hidden = true;
+      return;
+    }
+
+    ul.innerHTML = items.map(function (it) {
+      var s = it.s;
+      var when = relDay(it.days) + (s.cancel ? ' · успейте отменить' : '');
+      var usd = s.currency === 'USD';
+      return '<li class="up' + (s.cancel ? ' is-cancel' : '') + '">' +
+        '<div class="up-date" aria-hidden="true"><span class="up-day">' + it.d.getDate() + '</span><span class="up-mon">' + MONTHS_SHORT[it.d.getMonth()] + '</span></div>' +
+        '<div class="up-main">' +
+          '<div class="up-name">' + esc(s.name) + '</div>' +
+          '<div class="up-when"><span class="visually-hidden">' + fmtDate(it.d, today) + ', </span><span>' + when + '</span>' +
+            (it.days <= SOON_DAYS ? '<span class="badge">скоро</span>' : '') + '</div>' +
+        '</div>' +
+        '<div class="up-amount"><span class="up-sum">' + (usd ? '≈ ' : '') + fmtRub(inRub(s)) + '</span>' +
+          (usd ? '<span class="up-orig">' + fmtOriginal(s) + '</span>' : '') + '</div>' +
+      '</li>';
+    }).join('');
+
+    var counted = items.filter(function (it) { return !it.s.cancel; });
+    var total = counted.reduce(function (acc, it) { return acc + inRub(it.s); }, 0);
+    var approx = counted.some(function (it) { return it.s.currency === 'USD'; });
+    foot.hidden = false;
+    foot.innerHTML = '<span>За 30 дней' + (counted.length < items.length ? ', без отмеченных' : '') + '</span>' +
+      '<strong>' + (approx ? '≈ ' : '') + fmtRub(total) + '</strong>';
+  }
+
+  function renderCats() {
+    var active = activeSubs();
+    var all = sum(active, perMonth);
+    var rows = CATS.map(function (c, i) {
+      var subs = active.filter(function (s) { return s.category === c.id; })
+        .sort(function (a, b) { return perMonth(b) - perMonth(a); });
+      return { cat: c, order: i, subs: subs, value: sum(subs, perMonth) };
+    }).sort(function (a, b) { return b.value - a.value || a.order - b.order; });
+
+    $('#cats').innerHTML = rows.map(function (r) {
+      var share = all > 0 ? r.value / all : 0;
+      var note = r.subs.length
+        ? Math.max(1, Math.round(share * 100)) + NBSP + '% · ' + r.subs.map(function (s) { return esc(s.name); }).join(', ')
+        : '';
+      return '<li class="cat' + (r.value > 0 ? '' : ' is-zero') + '">' +
+        '<div class="cat-row"><span class="cat-name">' + r.cat.label + '</span><span class="cat-val">' + fmtRub(r.value) + '</span></div>' +
+        '<div class="bar" aria-hidden="true"><i style="width:' + (share * 100).toFixed(2) + '%"></i></div>' +
+        (note ? '<div class="cat-subs">' + note + '</div>' : '') +
+      '</li>';
+    }).join('');
+  }
+
+  function render() {
+    var focused = document.activeElement;
+    var focusKey = focused && focused.dataset && focused.dataset.action
+      ? { action: focused.dataset.action, id: focused.dataset.id }
+      : null;
+
+    var today = startOfToday();
+    $('#today').textContent = 'Сегодня ' + WEEKDAYS[today.getDay()] + ', ' + today.getDate() + NBSP + MONTHS_GEN[today.getMonth()];
+
+    renderSummary();
+    renderRate();
+    renderList(today);
+    renderUpcoming(today);
+    renderCats();
+
+    // После перерисовки возвращаем фокус на ту же кнопку — важно для клавиатуры.
+    if (focusKey) {
+      var same = Array.prototype.find.call(document.querySelectorAll('[data-action]'), function (el) {
+        return el.dataset.action === focusKey.action && el.dataset.id === focusKey.id;
+      });
+      if (same) same.focus({ preventScroll: true });
+    }
+  }
+
+  function commit() { save(); render(); }
+
+  function announce(text) {
+    var live = $('#live');
+    live.textContent = '';
+    setTimeout(function () { live.textContent = text; }, 30);
+  }
+
+  /* ---------- List actions ---------- */
+
+  var undo = null;
+  var toastTimer = 0;
+
+  function showToast(text) {
+    $('#toast-text').textContent = text;
+    $('#toast').hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(hideToast, 7000);
+  }
+
+  function hideToast() {
+    $('#toast').hidden = true;
+    undo = null;
+  }
+
+  function removeSub(sub, viaKeyboard) {
+    var index = state.subs.indexOf(sub);
+    if (index < 0) return;
+    state.subs.splice(index, 1);
+    undo = { sub: sub, index: index };
+    commit();
+    showToast('Удалено: ' + sub.name);
+    announce('Подписка ' + sub.name + ' удалена. Её можно вернуть.');
+    if (viaKeyboard) $('#toast-undo').focus();
+    else $('#subs-title').focus({ preventScroll: true });
+  }
+
+  $('#toast-undo').addEventListener('click', function () {
+    if (!undo) return;
+    state.subs.splice(Math.min(undo.index, state.subs.length), 0, undo.sub);
+    var name = undo.sub.name;
+    clearTimeout(toastTimer);
+    hideToast();
+    commit();
+    announce('Подписка ' + name + ' возвращена');
+    $('#subs-title').focus({ preventScroll: true });
+  });
+
+  $('#subs').addEventListener('click', function (e) {
+    var btn = e.target.closest('button[data-action]');
+    if (!btn) return;
+    var sub = state.subs.find(function (s) { return s.id === btn.dataset.id; });
+    if (!sub) return;
+    var action = btn.dataset.action;
+    if (action === 'cancel') {
+      sub.cancel = !sub.cancel;
+      commit();
+    } else if (action === 'edit') {
+      openForm(sub);
+    } else if (action === 'delete') {
+      removeSub(sub, e.detail === 0);
+    }
+  });
+
+  /* ---------- Exchange rate ---------- */
+
+  var rateInput = $('#rate');
+
+  rateInput.addEventListener('input', function () {
+    var v = parseAmount(rateInput.value, 4);
+    if (v > 0 && v < 100000) {
+      state.rate = v;
+      rateInput.removeAttribute('aria-invalid');
+      commit();
+    } else {
+      rateInput.setAttribute('aria-invalid', 'true');
+    }
+  });
+
+  rateInput.addEventListener('blur', function () {
+    rateInput.removeAttribute('aria-invalid');
+    rateInput.value = nfRate.format(state.rate);
+  });
+
+  rateInput.addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') rateInput.blur();
+  });
+
+  /* ---------- Add / edit form ---------- */
+
+  var dialog = $('#dialog');
+  var form = $('#form');
+  var editingId = null;
+
+  function setRadio(name, value) {
+    var el = form.querySelector('input[name="' + name + '"][value="' + value + '"]');
+    if (el) el.checked = true;
+  }
+
+  function getRadio(name) {
+    var el = form.querySelector('input[name="' + name + '"]:checked');
+    return el ? el.value : null;
+  }
+
+  function clearErrors() {
+    form.querySelectorAll('[aria-invalid]').forEach(function (el) { el.removeAttribute('aria-invalid'); });
+    $('#form-error').textContent = '';
+  }
+
+  function fail(sel, message) {
+    var el = $(sel);
+    el.setAttribute('aria-invalid', 'true');
+    $('#form-error').textContent = message;
+    el.focus();
+  }
+
+  function openForm(sub) {
+    editingId = sub ? sub.id : null;
+    form.reset();
+    clearErrors();
+    $('#form-title').textContent = sub ? 'Изменить подписку' : 'Новая подписка';
+    $('#form-submit').textContent = sub ? 'Сохранить' : 'Добавить';
+
+    var today = startOfToday();
+    if (sub) {
+      $('#f-name').value = sub.name;
+      $('#f-price').value = fmtNumber(sub.price).replace(/[\s  ]/g, '');
+      setRadio('currency', sub.currency);
+      setRadio('period', sub.period);
+      setRadio('category', sub.category);
+      $('#f-date').value = isoDate(nextCharge(sub, today));
+    } else {
+      $('#f-date').value = isoDate(addMonths(today, 1));
+    }
+
+    if (typeof dialog.showModal === 'function') dialog.showModal();
+    else dialog.setAttribute('open', '');
+
+    if (sub) $('#form-title').focus();
+    else $('#f-name').focus();
+  }
+
+  function closeForm() {
+    if (typeof dialog.close === 'function') dialog.close();
+    else dialog.removeAttribute('open');
+  }
+
+  $('#add-btn').addEventListener('click', function () { openForm(null); });
+  $('#form-cancel').addEventListener('click', closeForm);
+
+  // Закрытие по клику на затемнение вокруг окна.
+  var pressedOnBackdrop = false;
+  dialog.addEventListener('pointerdown', function (e) { pressedOnBackdrop = e.target === dialog; });
+  dialog.addEventListener('click', function (e) {
+    if (e.target === dialog && pressedOnBackdrop) closeForm();
+    pressedOnBackdrop = false;
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    clearErrors();
+
+    var name = $('#f-name').value.trim();
+    var price = parseAmount($('#f-price').value, 2);
+    var next = $('#f-date').value;
+
+    if (!name) return fail('#f-name', 'Введите название подписки.');
+    if (!(price > 0)) return fail('#f-price', 'Укажите цену числом, например 299 или 5,99.');
+    if (!parseDate(next)) return fail('#f-date', 'Выберите дату следующего списания.');
+
+    var data = {
+      name: name.slice(0, 60),
+      price: price,
+      currency: getRadio('currency') === 'USD' ? 'USD' : 'RUB',
+      period: getRadio('period') === 'year' ? 'year' : 'month',
+      category: CAT_LABEL[getRadio('category')] ? getRadio('category') : 'work',
+      next: next
+    };
+
+    var target = editingId ? state.subs.find(function (s) { return s.id === editingId; }) : null;
+    var wasEditing = !!target;
+    if (target) Object.assign(target, data);
+    else state.subs.push(Object.assign({ id: uid(), cancel: false }, data));
+
+    commit();
+    closeForm();
+    announce(wasEditing ? 'Изменения сохранены' : 'Подписка ' + data.name + ' добавлена');
+  });
+
+  /* ---------- Keep in sync ---------- */
+
+  // Другая вкладка с этим же файлом что-то поменяла.
+  window.addEventListener('storage', function (e) {
+    if (e.key !== KEY || !e.newValue) return;
+    try {
+      var data = clean(JSON.parse(e.newValue));
+      if (data) { state = data; render(); }
+    } catch (err) {}
+  });
+
+  // Вкладку открыли на следующий день — пересчитать даты.
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) render();
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
